@@ -21,11 +21,11 @@ func TestWorker_Run_Success(t *testing.T){
 	provider := &mockProvider{
 		rates: []provider.RawRate {
 			{
-			Date: "2026-12-07",
-			Base: "USD",
-			Quote: "EUR",
-			Rate: 0.85,
-		},
+				Date: "2026-12-07",
+				Base: "USD",
+				Quote: "EUR",
+				Rate: 0.85,
+			},
 	},
 		err: nil,
 	}
