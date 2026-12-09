@@ -36,7 +36,7 @@ func TestNormalize_Success(t *testing.T) {
 func TestNormalize_InvalidDate(t *testing.T) {
 	rawRates := []provider.RawRate{
 		{
-			Date: "invalid date",
+			Date:  "invalid date",
 			Base:  "USD",
 			Quote: "EUR",
 			Rate:  0.85,
@@ -44,7 +44,7 @@ func TestNormalize_InvalidDate(t *testing.T) {
 	}
 	_, err := Normalize(rawRates)
 
-	if err == nil{
+	if err == nil {
 		t.Fatal("expected error, got nil")
 	}
 }
@@ -52,14 +52,14 @@ func TestNormalize_InvalidDate(t *testing.T) {
 func TestNormalize_InvalidCurrency(t *testing.T) {
 	rawRates := []provider.RawRate{
 		{
-			Date: "2026-12-07",
+			Date:  "2026-12-07",
 			Base:  "US1",
 			Quote: "EUR",
 			Rate:  0.85,
 		},
 	}
 	_, err := Normalize(rawRates)
-	if err == nil{
+	if err == nil {
 		t.Fatal("expected error, got nil")
 	}
 }
@@ -67,14 +67,14 @@ func TestNormalize_InvalidCurrency(t *testing.T) {
 func TestNormalize_SameCurrency(t *testing.T) {
 	rawRates := []provider.RawRate{
 		{
-			Date: "2026-12-07",
+			Date:  "2026-12-07",
 			Base:  "USD",
 			Quote: "USD",
 			Rate:  1,
 		},
 	}
 	_, err := Normalize(rawRates)
-	if err == nil{
+	if err == nil {
 		t.Fatal("expected error, got nil")
 	}
 }
@@ -82,7 +82,7 @@ func TestNormalize_SameCurrency(t *testing.T) {
 func TestNormalize_InvalidRate(t *testing.T) {
 	rawRates := []provider.RawRate{
 		{
-			Date: "2026-12-07",
+			Date:  "2026-12-07",
 			Base:  "USD",
 			Quote: "EUR",
 			Rate:  -1,
@@ -90,7 +90,7 @@ func TestNormalize_InvalidRate(t *testing.T) {
 	}
 
 	_, err := Normalize(rawRates)
-	if err == nil{
+	if err == nil {
 		t.Fatal("expected error, got nil")
 	}
 }
