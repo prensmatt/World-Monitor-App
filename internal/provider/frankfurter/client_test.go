@@ -49,9 +49,8 @@ func TestFetch_Success(t *testing.T) {
 	}
 }
 
-
-func TestFetch_HTTPError(t *testing.T){
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request){
+func TestFetch_HTTPError(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 	},
 	))
@@ -59,13 +58,13 @@ func TestFetch_HTTPError(t *testing.T){
 
 	client := NewClient(server.Client(), server.URL, "USD")
 	_, err := client.Fetch(context.Background())
-	if err == nil{
+	if err == nil {
 		t.Fatal("expected an error, got nil")
 	}
 }
 
-func TestFetch_InvalidJSON(t *testing.T){
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request){
+func TestFetch_InvalidJSON(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte(`this is not valid JSON`))
 	},
@@ -74,7 +73,7 @@ func TestFetch_InvalidJSON(t *testing.T){
 
 	client := NewClient(server.Client(), server.URL, "USD")
 	_, err := client.Fetch(context.Background())
-	if err == nil{
+	if err == nil {
 		t.Fatal("expected JSON decoding error, got nil")
 	}
 }
