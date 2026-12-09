@@ -1,21 +1,21 @@
 package scheduler
 
-import(
-	"time"
+import (
 	"context"
-	"log"
 	"errors"
+	"log"
+	"time"
 
 	"go-ingestor/internal/worker"
 )
 
-type Scheduler struct{
-	worker *worker.Worker
+type Scheduler struct {
+	worker   *worker.Worker
 	interval time.Duration
 }
 
-func New(worker *worker.Worker, interval time.Duration) (*Scheduler, error){
-	if worker == nil{
+func New(worker *worker.Worker, interval time.Duration) (*Scheduler, error) {
+	if worker == nil {
 		return nil, errors.New("worker cannot be nil")
 	}
 	if interval <= 0 {
@@ -23,26 +23,26 @@ func New(worker *worker.Worker, interval time.Duration) (*Scheduler, error){
 	}
 
 	return &Scheduler{
-		worker: worker,
+		worker:   worker,
 		interval: interval,
 	}, nil
 }
 
-func(s *Scheduler) Start(ctx context.Context){
+func (s *Scheduler) Start(ctx context.Context) {
 	ticker := time.NewTicker(s.interval)
 	defer ticker.Stop()
 
 	_, err := s.worker.Run(ctx)
-	if err != nil{
+	if err != nil {
 		log.Printf("error happened during worker run, %v", err)
 	}
 	for {
-		select{
+		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
 			_, err = s.worker.Run(ctx)
-			if err != nil{
+			if err != nil {
 				log.Printf("error happened during worker run, %v", err)
 			}
 		}

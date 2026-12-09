@@ -1,8 +1,8 @@
 package worker
 
 import (
-	"fmt"
 	"context"
+	"fmt"
 
 	"go-ingestor/internal/normalizer"
 	"go-ingestor/internal/provider"
