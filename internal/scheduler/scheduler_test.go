@@ -170,3 +170,34 @@ func TestStart_RepeatedRun(t *testing.T) {
 		t.Fatal("scheduler did not stop")
 	}
 }
+
+func TestStart_AlreadyCancelled(t *testing.T) {
+	provider := &mockProvider{
+		rates: []provider.RawRate{
+			{
+				Date:  "2026-12-07",
+				Base:  "USD",
+				Quote: "EUR",
+				Rate:  0.85,
+			},
+		},
+		called: make(chan struct{}, 1),
+	}
+
+	worker := worker.New(provider)
+
+	scheduler, err := New(worker, time.Minute)
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	scheduler.Start(ctx)
+	select {
+	case <-provider.called:
+		t.Fatal("provider should not be called when context is already cancelled")
+	default:
+	}
+}

@@ -29,6 +29,12 @@ func New(worker *worker.Worker, interval time.Duration) (*Scheduler, error) {
 }
 
 func (s *Scheduler) Start(ctx context.Context) {
+	select {
+	case <-ctx.Done():
+		return
+	default:
+	}
+
 	ticker := time.NewTicker(s.interval)
 	defer ticker.Stop()
 
