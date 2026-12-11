@@ -17,8 +17,8 @@ type Config struct {
 const (
 	FRANKFURTER_BASE_URL string = "https://api.frankfurter.dev/v2"
 	BASE_CURRENCY        string = "USD"
-	INGEST_INTERVAL             = "24h"
-	HTTP_TIMEOUT                = "10s"
+	INGEST_INTERVAL      string = "24h"
+	HTTP_TIMEOUT         string = "10s"
 )
 
 func Load() (*Config, error) {
