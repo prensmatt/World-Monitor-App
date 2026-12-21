@@ -38,18 +38,22 @@ func (s *Scheduler) Start(ctx context.Context) {
 	ticker := time.NewTicker(s.interval)
 	defer ticker.Stop()
 
-	_, err := s.worker.Run(ctx)
+	nRates, err := s.worker.Run(ctx)
 	if err != nil {
 		log.Printf("error happened during worker run, %v", err)
+	} else {
+		log.Printf("Successfully ingested %d exchange rates", len(nRates))
 	}
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			_, err = s.worker.Run(ctx)
+			nRates, err := s.worker.Run(ctx)
 			if err != nil {
 				log.Printf("error happened during worker run, %v", err)
+			} else {
+				log.Printf("Successfully ingested %d exchange rates", len(nRates))
 			}
 		}
 	}
