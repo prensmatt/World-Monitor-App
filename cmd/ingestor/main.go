@@ -20,7 +20,7 @@ func main() {
 		log.Fatalf("failed to load configuration: %v", err)
 	}
 
-	log.Printf("Base URL: %s, Base Currency: %s, Ingest Interval: %s, HTTP.Timeout: %v", cfg.FrankfurterBaseURL, cfg.BaseCurrency, cfg.IngestInterval, cfg.HTTPTimeout)
+	log.Printf("Base URL: %s, Base Currency: %s, Ingest Interval: %s, HTTP Timeout: %v, EconomyAPIURL: %s", cfg.FrankfurterBaseURL, cfg.BaseCurrency, cfg.IngestInterval, cfg.HTTPTimeout, cfg.EconomyAPIURL)
 
 	httpClient := &http.Client{
 		Timeout: cfg.HTTPTimeout,
