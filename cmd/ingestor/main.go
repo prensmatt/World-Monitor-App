@@ -10,6 +10,7 @@ import (
 
 	"go-ingestor/internal/config"
 	"go-ingestor/internal/provider/frankfurter"
+	"go-ingestor/internal/publisher"
 	"go-ingestor/internal/scheduler"
 	"go-ingestor/internal/worker"
 )
@@ -26,8 +27,10 @@ func main() {
 		Timeout: cfg.HTTPTimeout,
 	}
 	client := frankfurter.NewClient(httpClient, cfg.FrankfurterBaseURL, cfg.BaseCurrency)
-	ingestionWorker := worker.New(client)
-	log.Printf("worker %v is initialized", ingestionWorker)
+
+	httpPublisher := publisher.NewHTTPPublisher(httpClient, cfg.EconomyAPIURL)
+
+	ingestionWorker := worker.New(client, httpPublisher)
 
 	ingestionScheduler, err := scheduler.New(ingestionWorker, cfg.IngestInterval)
 	if err != nil {

@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"go-ingestor/internal/normalizer"
 	"go-ingestor/internal/provider"
 	"go-ingestor/internal/worker"
 )
@@ -22,8 +23,14 @@ func (m *mockProvider) Fetch(ctx context.Context) ([]provider.RawRate, error) {
 	return m.rates, m.err
 }
 
+type mockPublisher struct{}
+
+func (m *mockPublisher) Publish(ctx context.Context, rates []normalizer.NormalizedRate) error {
+	return nil
+}
+
 func TestNew_Success(t *testing.T) {
-	provider := &mockProvider{
+	mockP := &mockProvider{
 		rates: []provider.RawRate{
 			{
 				Date:  "2026-12-07",
@@ -34,8 +41,9 @@ func TestNew_Success(t *testing.T) {
 		},
 		err: nil,
 	}
+	mockPub := &mockPublisher{}
 
-	worker := worker.New(provider)
+	worker := worker.New(mockP, mockPub)
 
 	interval := time.Minute
 
@@ -59,7 +67,7 @@ func TestNew_NilWorker(t *testing.T) {
 }
 
 func TestNew_InvalidInterval(t *testing.T) {
-	provider := &mockProvider{
+	mockP := &mockProvider{
 		rates: []provider.RawRate{
 			{
 				Date:  "2026-12-07",
@@ -70,8 +78,9 @@ func TestNew_InvalidInterval(t *testing.T) {
 		},
 		err: nil,
 	}
+	mockPub := &mockPublisher{}
 
-	worker := worker.New(provider)
+	worker := worker.New(mockP, mockPub)
 
 	scheduler, err := New(worker, 0)
 	if err == nil {
@@ -83,7 +92,7 @@ func TestNew_InvalidInterval(t *testing.T) {
 }
 
 func TestStart_ImmediateRun(t *testing.T) {
-	provider := &mockProvider{
+	mockP := &mockProvider{
 		rates: []provider.RawRate{
 			{
 				Date:  "2026-12-07",
@@ -94,8 +103,9 @@ func TestStart_ImmediateRun(t *testing.T) {
 		},
 		called: make(chan struct{}, 1),
 	}
+	mockPub := &mockPublisher{}
 
-	worker := worker.New(provider)
+	worker := worker.New(mockP, mockPub)
 
 	scheduler, err := New(worker, time.Hour)
 	if err != nil {
@@ -112,7 +122,7 @@ func TestStart_ImmediateRun(t *testing.T) {
 	}()
 
 	select {
-	case <-provider.called:
+	case <-mockP.called:
 	case <-time.After(time.Second):
 		t.Fatal("worker was not called immediately")
 	}
@@ -127,7 +137,7 @@ func TestStart_ImmediateRun(t *testing.T) {
 }
 
 func TestStart_RepeatedRun(t *testing.T) {
-	provider := &mockProvider{
+	mockP := &mockProvider{
 		rates: []provider.RawRate{
 			{
 				Date:  "2026-12-07",
@@ -138,8 +148,9 @@ func TestStart_RepeatedRun(t *testing.T) {
 		},
 		called: make(chan struct{}, 1),
 	}
+	mockPub := &mockPublisher{}
 
-	worker := worker.New(provider)
+	worker := worker.New(mockP, mockPub)
 	interval := 100 * time.Millisecond
 
 	scheduler, err := New(worker, interval)
@@ -156,11 +167,15 @@ func TestStart_RepeatedRun(t *testing.T) {
 
 	for i := 0; i < 2; i++ {
 		select {
-		case <-provider.called:
+		case <-mockP.called:
 		case <-time.After(time.Second):
 			cancel()
 			t.Fatal("worker was not called")
 		}
+	}
+
+	if mockP.calls != 2 {
+		t.Fatalf("expected 2 calls, got %d", mockP.calls)
 	}
 	cancel()
 
@@ -172,7 +187,7 @@ func TestStart_RepeatedRun(t *testing.T) {
 }
 
 func TestStart_AlreadyCancelled(t *testing.T) {
-	provider := &mockProvider{
+	mockP := &mockProvider{
 		rates: []provider.RawRate{
 			{
 				Date:  "2026-12-07",
@@ -183,8 +198,9 @@ func TestStart_AlreadyCancelled(t *testing.T) {
 		},
 		called: make(chan struct{}, 1),
 	}
+	mockPub := &mockPublisher{}
 
-	worker := worker.New(provider)
+	worker := worker.New(mockP, mockPub)
 
 	scheduler, err := New(worker, time.Minute)
 	if err != nil {
@@ -196,7 +212,7 @@ func TestStart_AlreadyCancelled(t *testing.T) {
 
 	scheduler.Start(ctx)
 	select {
-	case <-provider.called:
+	case <-mockP.called:
 		t.Fatal("provider should not be called when context is already cancelled")
 	default:
 	}
