@@ -12,7 +12,7 @@ type Config struct {
 	BaseCurrency       string
 	IngestInterval     time.Duration
 	HTTPTimeout        time.Duration
-	EconomyAPIURL 		 string
+	EconomyAPIURL      string
 }
 
 const (
@@ -20,7 +20,7 @@ const (
 	BASE_CURRENCY        string = "USD"
 	INGEST_INTERVAL      string = "24h"
 	HTTP_TIMEOUT         string = "10s"
-	ECONOMY_API_URL			 string = "http://localhost:8080"
+	ECONOMY_API_URL      string = "http://localhost:8080"
 )
 
 func Load() (*Config, error) {
