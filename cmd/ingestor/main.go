@@ -1,3 +1,4 @@
+
 package main
 
 import (
@@ -21,20 +22,41 @@ func main() {
 		log.Fatalf("failed to load configuration: %v", err)
 	}
 
-	log.Printf("Base URL: %s, Base Currency: %s, Ingest Interval: %s, HTTP Timeout: %v, EconomyAPIURL: %s", cfg.FrankfurterBaseURL, cfg.BaseCurrency, cfg.IngestInterval, cfg.HTTPTimeout, cfg.EconomyAPIURL)
+	log.Printf(
+		"Frankfurter URL: %s, Ingest Interval: %s, HTTP Timeout: %v, Economy API URL: %s",
+		cfg.FrankfurterBaseURL,
+		cfg.IngestInterval,
+		cfg.HTTPTimeout,
+		cfg.EconomyAPIURL,
+	)
 
 	httpClient := &http.Client{
 		Timeout: cfg.HTTPTimeout,
 	}
-	client := frankfurter.NewClient(httpClient, cfg.FrankfurterBaseURL, cfg.BaseCurrency)
 
-	httpPublisher := publisher.NewHTTPPublisher(httpClient, cfg.EconomyAPIURL)
+	client := frankfurter.NewClient(
+		httpClient,
+		cfg.FrankfurterBaseURL,
+	)
 
-	ingestionWorker := worker.New(client, httpPublisher)
+	multiCurrencyProvider := frankfurter.NewMultiCurrencyProvider(client)
 
-	ingestionScheduler, err := scheduler.New(ingestionWorker, cfg.IngestInterval)
+	httpPublisher := publisher.NewHTTPPublisher(
+		httpClient,
+		cfg.EconomyAPIURL,
+	)
+
+	ingestionWorker := worker.New(
+		multiCurrencyProvider,
+		httpPublisher,
+	)
+
+	ingestionScheduler, err := scheduler.New(
+		ingestionWorker,
+		cfg.IngestInterval,
+	)
 	if err != nil {
-		log.Fatalf("failed to create Ingestion Scheduler, error: %v", err)
+		log.Fatalf("failed to create ingestion scheduler: %v", err)
 	}
 
 	ctx, stop := signal.NotifyContext(
@@ -43,5 +65,6 @@ func main() {
 		syscall.SIGTERM,
 	)
 	defer stop()
+
 	ingestionScheduler.Start(ctx)
 }

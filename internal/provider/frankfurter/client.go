@@ -1,3 +1,4 @@
+
 package frankfurter
 
 import (
@@ -10,26 +11,25 @@ import (
 )
 
 type Client struct {
-	HttpClient   *http.Client
-	BaseURL      string
-	BaseCurrency string
+	HttpClient *http.Client
+	BaseURL    string
 }
 
-func NewClient(httpClient *http.Client, baseURL string, baseCurrency string) *Client {
+func NewClient(httpClient *http.Client, baseURL string) *Client {
 	return &Client{
-		HttpClient:   httpClient,
-		BaseURL:      baseURL,
-		BaseCurrency: baseCurrency,
+		HttpClient: httpClient,
+		BaseURL:    baseURL,
 	}
 }
 
-func (c *Client) fetchRates(ctx context.Context) ([]RateResponse, error) {
-	url := c.BaseURL + "/rates?base=" + c.BaseCurrency //https://api.frankfurter.dev/v2/rates?base=USD
+func (c *Client) fetchRates(ctx context.Context, baseCurrency string) ([]RateResponse, error) {
+	url := c.BaseURL + "/rates?base=" + baseCurrency
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
 	}
+
 	resp, err := c.HttpClient.Do(req)
 	if err != nil {
 		return nil, err
@@ -39,68 +39,43 @@ func (c *Client) fetchRates(ctx context.Context) ([]RateResponse, error) {
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("Frankfurter API returned status: %s", resp.Status)
 	}
+
 	var rates []RateResponse
-	err = json.NewDecoder(resp.Body).Decode(&rates)
-	if err != nil {
+	if err := json.NewDecoder(resp.Body).Decode(&rates); err != nil {
 		return nil, err
 	}
+
 	return rates, nil
 }
 
-
 func (c *Client) fetchCurrencies(ctx context.Context) ([]CurrencyResponse, error) {
-    url := c.BaseURL + "/currencies"
+	url := c.BaseURL + "/currencies"
 
-    req, err := http.NewRequestWithContext(
-        ctx,
-        http.MethodGet,
-        url,
-        nil,
-    )
-    if err != nil {
-        return nil, err
-    }
-
-    resp, err := c.HttpClient.Do(req)
-    if err != nil {
-        return nil, err
-    }
-    defer resp.Body.Close()
-
-    if resp.StatusCode != http.StatusOK {
-        return nil, fmt.Errorf(
-            "Frankfurter API returned status: %s",
-            resp.Status,
-        )
-    }
-
-    var currencies []CurrencyResponse
-
-    if err := json.NewDecoder(resp.Body).Decode(&currencies); err != nil {
-        return nil, err
-    }
-
-    return currencies, nil
-}
-
-
-func (c *Client) Fetch(ctx context.Context) ([]provider.RawRate, error) {
-	var rates []RateResponse
-	rates, err := c.fetchRates(ctx)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
 	}
-	var rawRates []provider.RawRate
-	for _, rate := range rates {
-		rawRate := provider.RawRate{
-			Date:  rate.Date,
-			Base:  rate.Base,
-			Quote: rate.Quote,
-			Rate:  rate.Rate,
-		}
-		rawRates = append(rawRates, rawRate)
+
+	resp, err := c.HttpClient.Do(req)
+	if err != nil {
+		return nil, err
 	}
-	return rawRates, nil
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("Frankfurter API returned status: %s", resp.Status)
+	}
+
+	var currencies []CurrencyResponse
+	if err := json.NewDecoder(resp.Body).Decode(&currencies); err != nil {
+		return nil, err
+	}
+
+	return currencies, nil
+}
+
+func (c *Client) FetchCurrencies(ctx context.Context) ([]CurrencyResponse, error) {
+	return c.fetchCurrencies(ctx)
 }
 
 func (c *Client) FetchSupportedCurrencies(ctx context.Context) ([]CurrencyResponse, error) {
@@ -120,6 +95,22 @@ func (c *Client) FetchSupportedCurrencies(ctx context.Context) ([]CurrencyRespon
 	return supported, nil
 }
 
-func (c *Client) FetchCurrencies(ctx context.Context) ([]CurrencyResponse, error) {
-    return c.fetchCurrencies(ctx)
+func (c *Client) FetchForBase(ctx context.Context, baseCurrency string) ([]provider.RawRate, error) {
+	rates, err := c.fetchRates(ctx, baseCurrency)
+	if err != nil {
+		return nil, err
+	}
+
+	rawRates := make([]provider.RawRate, 0, len(rates))
+
+	for _, rate := range rates {
+		rawRates = append(rawRates, provider.RawRate{
+			Date:  rate.Date,
+			Base:  rate.Base,
+			Quote: rate.Quote,
+			Rate:  rate.Rate,
+		})
+	}
+
+	return rawRates, nil
 }
