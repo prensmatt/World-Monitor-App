@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: economy-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret123
+      POSTGRES_DB: economy
+    ports:
+      - "5435:5432"
+    volumes:
+      - economy_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  economy_postgres_data:

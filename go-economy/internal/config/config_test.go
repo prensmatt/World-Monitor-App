@@ -23,8 +23,8 @@ func TestLoad_DefaultConfig(t *testing.T) {
 	if cfg.DBHost != "localhost" {
 		t.Errorf("expected localhost, got %s", cfg.DBHost)
 	}
-	if cfg.DBPort != 5432 {
-		t.Errorf("expected 5432, got %d", cfg.DBPort)
+	if cfg.DBPort != 5435 {
+		t.Errorf("expected 5435, got %d", cfg.DBPort)
 	}
 	if cfg.DBUser != "postgres" {
 		t.Errorf("expected postgres, got %s", cfg.DBUser)
