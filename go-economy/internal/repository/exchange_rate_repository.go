@@ -319,3 +319,37 @@ func (r *ExchangeRateRepository) GetAll(ctx context.Context, baseCurrency string
 
 	return rates, nil
 }
+
+func (r *ExchangeRateRepository) GetStats(ctx context.Context) (model.ExchangeRateStats, error) {
+	query := `
+		SELECT
+			COUNT(*),
+			COUNT(DISTINCT base_currency),
+			COUNT(DISTINCT quote_currency)
+		FROM exchange_rates
+		WHERE domain_id = (
+			SELECT id FROM domains WHERE code = $1
+		)
+	`
+
+	var stats model.ExchangeRateStats
+
+	err := r.db.QueryRowContext(
+		ctx,
+		query,
+		"economy",
+	).Scan(
+		&stats.TotalRecords,
+		&stats.BaseCurrencies,
+		&stats.QuoteCurrencies,
+	)
+
+	if err != nil {
+		return model.ExchangeRateStats{}, fmt.Errorf(
+			"failed to retrieve exchange rate statistics: %w",
+			err,
+		)
+	}
+
+	return stats, nil
+}

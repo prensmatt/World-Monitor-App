@@ -18,7 +18,7 @@ type Config struct {
 const (
 	FRANKFURTER_BASE_URL string = "https://api.frankfurter.dev/v2"
 	INGEST_INTERVAL      string = "24h"
-	HTTP_TIMEOUT         string = "10s"
+	HTTP_TIMEOUT         string = "120s"
 	ECONOMY_API_URL      string = "http://localhost:8085"
 )
 

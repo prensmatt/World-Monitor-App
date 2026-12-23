@@ -23,8 +23,8 @@ func TestLoad_DefaultConfig(t *testing.T) {
 	if cfg.IngestInterval != 24*time.Hour {
 		t.Errorf("expected 24 hours, got %v", cfg.IngestInterval)
 	}
-	if cfg.HTTPTimeout != 10*time.Second {
-		t.Errorf("expected 10 seconds, got %v", cfg.HTTPTimeout)
+	if cfg.HTTPTimeout != 120*time.Second {
+		t.Errorf("expected 120 seconds, got %v", cfg.HTTPTimeout)
 	}
 	if cfg.EconomyAPIURL != "http://localhost:8085" {
 		t.Errorf("expected http://localhost:8085, got %s", cfg.EconomyAPIURL)
