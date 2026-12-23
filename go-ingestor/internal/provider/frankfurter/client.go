@@ -47,6 +47,43 @@ func (c *Client) fetchRates(ctx context.Context) ([]RateResponse, error) {
 	return rates, nil
 }
 
+
+func (c *Client) fetchCurrencies(ctx context.Context) ([]CurrencyResponse, error) {
+    url := c.BaseURL + "/currencies"
+
+    req, err := http.NewRequestWithContext(
+        ctx,
+        http.MethodGet,
+        url,
+        nil,
+    )
+    if err != nil {
+        return nil, err
+    }
+
+    resp, err := c.HttpClient.Do(req)
+    if err != nil {
+        return nil, err
+    }
+    defer resp.Body.Close()
+
+    if resp.StatusCode != http.StatusOK {
+        return nil, fmt.Errorf(
+            "Frankfurter API returned status: %s",
+            resp.Status,
+        )
+    }
+
+    var currencies []CurrencyResponse
+
+    if err := json.NewDecoder(resp.Body).Decode(&currencies); err != nil {
+        return nil, err
+    }
+
+    return currencies, nil
+}
+
+
 func (c *Client) Fetch(ctx context.Context) ([]provider.RawRate, error) {
 	var rates []RateResponse
 	rates, err := c.fetchRates(ctx)
@@ -64,4 +101,9 @@ func (c *Client) Fetch(ctx context.Context) ([]provider.RawRate, error) {
 		rawRates = append(rawRates, rawRate)
 	}
 	return rawRates, nil
+}
+
+
+func (c *Client) FetchCurrencies(ctx context.Context) ([]CurrencyResponse, error) {
+    return c.fetchCurrencies(ctx)
 }
