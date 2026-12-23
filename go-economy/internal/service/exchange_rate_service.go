@@ -14,6 +14,7 @@ import (
 type ExchangeRateSaver interface {
 	SaveMany(ctx context.Context, rates []model.ExchangeRate) error
 	GetLatest(ctx context.Context, baseCurrency string) ([]model.ExchangeRate, error)
+	GetAll(ctx context.Context, baseCurrency string) ([]model.ExchangeRate, error)
 }
 
 type ExchangeRateService struct {
@@ -108,4 +109,22 @@ func (s *ExchangeRateService) GetLatestRates(
 	}
 
 	return rates, nil
+}
+
+func (s *ExchangeRateService) GetAllRates(
+    ctx context.Context,
+    baseCurrency string,
+) ([]model.ExchangeRate, error) {
+    baseCurrency = strings.ToUpper(strings.TrimSpace(baseCurrency))
+
+    if !regexp.MustCompile(`^[A-Z]{3}$`).MatchString(baseCurrency) {
+        return nil, fmt.Errorf("invalid base currency")
+    }
+
+    rates, err := s.repository.GetAll(ctx, baseCurrency)
+    if err != nil {
+        return nil, fmt.Errorf("failed to get exchange rates: %w", err)
+    }
+
+    return rates, nil
 }

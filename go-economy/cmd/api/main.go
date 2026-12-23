@@ -32,10 +32,19 @@ func main() {
 
 	exchangeRateRepo := repository.NewExchangeRateRepository(db)
 	exchangeRateService := service.NewExchangeRateService(exchangeRateRepo)
-	exchangeRateHandler := handler.NewExchangeRateHandler(exchangeRateService)
-
+	exchangeRateHandler := handler.NewExchangeRateHandler(exchangeRateService, exchangeRateService)
 	mux := http.NewServeMux()
-  mux.HandleFunc("/api/v1/exchange-rates", exchangeRateHandler.CreateExchangeRates)
+	mux.HandleFunc("/api/v1/exchange-rates/latest", exchangeRateHandler.GetLatestExchangeRates)
+	mux.HandleFunc("/api/v1/exchange-rates", func(w http.ResponseWriter, r *http.Request) {
+    switch r.Method {
+    case http.MethodPost:
+        exchangeRateHandler.CreateExchangeRates(w, r)
+    case http.MethodGet:
+        exchangeRateHandler.GetAllExchangeRates(w, r)
+    default:
+        http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+    }
+})
 	server := &http.Server{
 		Addr:         ":" + cfg.ServerPort,
 		Handler:      mux,
