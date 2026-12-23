@@ -103,6 +103,22 @@ func (c *Client) Fetch(ctx context.Context) ([]provider.RawRate, error) {
 	return rawRates, nil
 }
 
+func (c *Client) FetchSupportedCurrencies(ctx context.Context) ([]CurrencyResponse, error) {
+	currencies, err := c.FetchCurrencies(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	supported := make([]CurrencyResponse, 0)
+
+	for _, currency := range currencies {
+		if currency.Type == "currency" {
+			supported = append(supported, currency)
+		}
+	}
+
+	return supported, nil
+}
 
 func (c *Client) FetchCurrencies(ctx context.Context) ([]CurrencyResponse, error) {
     return c.fetchCurrencies(ctx)
