@@ -52,30 +52,62 @@ func TestNormalize_InvalidDate(t *testing.T) {
 func TestNormalize_InvalidCurrency(t *testing.T) {
 	rawRates := []provider.RawRate{
 		{
-			Date:  "2026-12-07",
-			Base:  "US1",
+			Date:  "2026-12-23",
+			Base:  "USD",
+			Quote: "AAVE",
+			Rate:  1.25,
+		},
+		{
+			Date:  "2026-12-23",
+			Base:  "USD",
 			Quote: "EUR",
 			Rate:  0.85,
 		},
 	}
-	_, err := Normalize(rawRates)
-	if err == nil {
-		t.Fatal("expected error, got nil")
+
+	rates, err := Normalize(rawRates)
+
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+
+	if len(rates) != 1 {
+		t.Fatalf("expected 1 valid rate, got %d", len(rates))
+	}
+
+	if rates[0].Quote != "EUR" {
+		t.Errorf("expected EUR, got %s", rates[0].Quote)
 	}
 }
 
 func TestNormalize_SameCurrency(t *testing.T) {
 	rawRates := []provider.RawRate{
 		{
-			Date:  "2026-12-07",
+			Date:  "2026-12-23",
 			Base:  "USD",
 			Quote: "USD",
-			Rate:  1,
+			Rate:  1.0,
+		},
+		{
+			Date:  "2026-12-23",
+			Base:  "USD",
+			Quote: "EUR",
+			Rate:  0.85,
 		},
 	}
-	_, err := Normalize(rawRates)
-	if err == nil {
-		t.Fatal("expected error, got nil")
+
+	rates, err := Normalize(rawRates)
+
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+
+	if len(rates) != 1 {
+		t.Fatalf("expected 1 valid rate, got %d", len(rates))
+	}
+
+	if rates[0].Quote != "EUR" {
+		t.Errorf("expected EUR, got %s", rates[0].Quote)
 	}
 }
 
