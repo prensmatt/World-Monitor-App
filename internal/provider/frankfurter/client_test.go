@@ -144,3 +144,36 @@ func TestFetchCurrencies_HTTPError(t *testing.T) {
 		t.Fatal("expected an error, got nil")
 	}
 }
+
+func TestFetchSupportedCurrencies_FiltersTypes(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+
+		w.Write([]byte(`[
+			{"iso_code":"USD","name":"US Dollar","type":"currency"},
+			{"iso_code":"BTC","name":"Bitcoin","type":"crypto"},
+			{"iso_code":"XAU","name":"Gold","type":"metal"},
+			{"iso_code":"EUR","name":"Euro","type":"currency"}
+		]`))
+	}))
+	defer server.Close()
+
+	client := NewClient(server.Client(), server.URL, "USD")
+
+	currencies, err := client.FetchSupportedCurrencies(context.Background())
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if len(currencies) != 2 {
+		t.Fatalf("expected 2 currencies, got %d", len(currencies))
+	}
+
+	if currencies[0].ISOCode != "USD" {
+		t.Errorf("expected USD, got %s", currencies[0].ISOCode)
+	}
+
+	if currencies[1].ISOCode != "EUR" {
+		t.Errorf("expected EUR, got %s", currencies[1].ISOCode)
+	}
+}
