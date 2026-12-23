@@ -77,3 +77,70 @@ func TestFetch_InvalidJSON(t *testing.T) {
 		t.Fatal("expected JSON decoding error, got nil")
 	}
 }
+
+
+func TestFetchCurrencies_Success(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/currencies" {
+			t.Errorf("unexpected path: %s", r.URL.Path)
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+
+		w.Write([]byte(`[
+			{
+				"iso_code": "USD",
+				"iso_numeric": "840",
+				"name": "United States Dollar",
+				"symbol": "$",
+				"type": "currency"
+			},
+			{
+				"iso_code": "BTC",
+				"iso_numeric": null,
+				"name": "Bitcoin",
+				"symbol": "BTC",
+				"type": "crypto"
+			}
+		]`))
+	}))
+	defer server.Close()
+
+	client := NewClient(server.Client(), server.URL, "USD")
+
+	currencies, err := client.FetchCurrencies(context.Background())
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if len(currencies) != 2 {
+		t.Fatalf("expected 2 currencies, got %d", len(currencies))
+	}
+
+	if currencies[0].ISOCode != "USD" {
+		t.Errorf("expected USD, got %s", currencies[0].ISOCode)
+	}
+
+	if currencies[0].Type != "currency" {
+		t.Errorf("expected currency, got %s", currencies[0].Type)
+	}
+
+	if currencies[1].Type != "crypto" {
+		t.Errorf("expected crypto, got %s", currencies[1].Type)
+	}
+}
+
+func TestFetchCurrencies_HTTPError(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer server.Close()
+
+	client := NewClient(server.Client(), server.URL, "USD")
+
+	_, err := client.FetchCurrencies(context.Background())
+	if err == nil {
+		t.Fatal("expected an error, got nil")
+	}
+}
