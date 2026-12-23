@@ -1,4 +1,3 @@
-
 package service
 
 import (
@@ -14,6 +13,7 @@ import (
 
 type ExchangeRateSaver interface {
 	SaveMany(ctx context.Context, rates []model.ExchangeRate) error
+	GetLatest(ctx context.Context, baseCurrency string) ([]model.ExchangeRate, error)
 }
 
 type ExchangeRateService struct {
@@ -26,7 +26,7 @@ func NewExchangeRateService(repo ExchangeRateSaver) *ExchangeRateService {
 	}
 }
 
-func (s *ExchangeRateService) ProcessRates(ctx context.Context,inputs []model.ExchangeRateInput) error {
+func (s *ExchangeRateService) ProcessRates(ctx context.Context, inputs []model.ExchangeRateInput) error {
 
 	if len(inputs) == 0 {
 		return fmt.Errorf("exchange rate list cannot be empty")
@@ -91,3 +91,21 @@ func convertAndValidate(input model.ExchangeRateInput) (model.ExchangeRate, erro
 	}, nil
 }
 
+func (s *ExchangeRateService) GetLatestRates(
+	ctx context.Context,
+	baseCurrency string,
+) ([]model.ExchangeRate, error) {
+
+	baseCurrency = strings.ToUpper(strings.TrimSpace(baseCurrency))
+
+	if !regexp.MustCompile(`^[A-Z]{3}$`).MatchString(baseCurrency) {
+		return nil, fmt.Errorf("invalid base currency")
+	}
+
+	rates, err := s.repository.GetLatest(ctx, baseCurrency)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get latest exchange rates: %w", err)
+	}
+
+	return rates, nil
+}

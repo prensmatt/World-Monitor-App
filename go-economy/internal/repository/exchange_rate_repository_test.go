@@ -1,4 +1,3 @@
-
 package repository_test
 
 import (
@@ -189,7 +188,7 @@ func TestSaveMany_RollbackOnError(t *testing.T) {
 			Date:          testDate,
 			BaseCurrency:  "USD",
 			QuoteCurrency: "GBP",
-			Rate:          -1.0, 
+			Rate:          -1.0,
 		},
 	}
 

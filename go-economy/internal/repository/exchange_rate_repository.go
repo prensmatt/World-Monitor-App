@@ -1,4 +1,3 @@
-
 package repository
 
 import (
@@ -23,7 +22,7 @@ func NewExchangeRateRepository(db *sql.DB) *ExchangeRateRepository {
 	}
 }
 
-func (r *ExchangeRateRepository) Save(ctx context.Context,rate model.ExchangeRate) error {
+func (r *ExchangeRateRepository) Save(ctx context.Context, rate model.ExchangeRate) error {
 	var domainID int
 
 	err := r.db.QueryRowContext(
@@ -107,7 +106,7 @@ func generateContentHash(rate model.ExchangeRate) string {
 	return hex.EncodeToString(hash[:])
 }
 
-func (r *ExchangeRateRepository) SaveMany(ctx context.Context,rates []model.ExchangeRate) error {
+func (r *ExchangeRateRepository) SaveMany(ctx context.Context, rates []model.ExchangeRate) error {
 
 	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -198,4 +197,73 @@ func normalizeDate(date time.Time) time.Time {
 		0, 0, 0, 0,
 		time.UTC,
 	)
+}
+
+func (r *ExchangeRateRepository) GetLatest(ctx context.Context, baseCurrency string) ([]model.ExchangeRate, error) {
+	query := `
+		SELECT
+			er.id,
+			er.domain_id,
+			er.source_id,
+			er.rate_date,
+			er.base_currency,
+			er.quote_currency,
+			er.rate,
+			er.content_hash,
+			er.updated_at
+		FROM exchange_rates er
+		JOIN domains d ON d.id = er.domain_id
+		JOIN sources s ON s.id = er.source_id
+		WHERE d.code = $1
+		  AND s.code = $2
+		  AND er.base_currency = $3
+		  AND er.rate_date = (
+			  SELECT MAX(er2.rate_date)
+			  FROM exchange_rates er2
+			  WHERE er2.source_id = er.source_id
+			    AND er2.base_currency = er.base_currency
+		  )
+		ORDER BY er.quote_currency ASC
+	`
+
+	rows, err := r.db.QueryContext(
+		ctx,
+		query,
+		"economy",
+		"frankfurter",
+		baseCurrency,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to retrieve latest exchange rates: %w", err)
+	}
+	defer rows.Close()
+
+	rates := make([]model.ExchangeRate, 0)
+
+	for rows.Next() {
+		var rate model.ExchangeRate
+
+		err := rows.Scan(
+			&rate.ID,
+			&rate.DomainID,
+			&rate.SourceID,
+			&rate.Date,
+			&rate.BaseCurrency,
+			&rate.QuoteCurrency,
+			&rate.Rate,
+			&rate.ContentHash,
+			&rate.UpdatedAt,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("failed to scan exchange rate: %w", err)
+		}
+
+		rates = append(rates, rate)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("failed to iterate exchange rates: %w", err)
+	}
+
+	return rates, nil
 }

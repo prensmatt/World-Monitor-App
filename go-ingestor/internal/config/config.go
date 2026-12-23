@@ -1,3 +1,4 @@
+
 package config
 
 import (
@@ -20,42 +21,42 @@ const (
 	BASE_CURRENCY        string = "USD"
 	INGEST_INTERVAL      string = "24h"
 	HTTP_TIMEOUT         string = "10s"
-	ECONOMY_API_URL      string = "http://localhost:8080"
+	ECONOMY_API_URL      string = "http://localhost:8085"
 )
 
 func Load() (*Config, error) {
-	baseURL := os.Getenv("FRANKFURTER_BASE_URL")
-	if baseURL == "" {
-		baseURL = FRANKFURTER_BASE_URL
-	}
-	baseCurrency := os.Getenv("BASE_CURRENCY")
-	if baseCurrency == "" {
-		baseCurrency = BASE_CURRENCY
-	}
-	ingestInterval := os.Getenv("INGEST_INTERVAL")
-	if ingestInterval == "" {
-		ingestInterval = INGEST_INTERVAL
-	}
-	httpTimeout := os.Getenv("HTTP_TIMEOUT")
-	if httpTimeout == "" {
-		httpTimeout = HTTP_TIMEOUT
-	}
+	baseURL := getEnv("FRANKFURTER_BASE_URL", FRANKFURTER_BASE_URL)
+	baseCurrency := getEnv("BASE_CURRENCY", BASE_CURRENCY)
+	ingestInterval := getEnv("INGEST_INTERVAL", INGEST_INTERVAL)
+	httpTimeout := getEnv("HTTP_TIMEOUT", HTTP_TIMEOUT)
+	economyAPIURL := getEnv("ECONOMY_API_URL", ECONOMY_API_URL)
 
 	timeParsedIngestInterval, err := time.ParseDuration(ingestInterval)
 	if err != nil {
-		return nil, errors.New("could not parse ingest inteval value")
+		return nil, errors.New("could not parse ingest interval value")
 	}
-	timeParsedHttpTimeout, err := time.ParseDuration(httpTimeout)
+
+	timeParsedHTTPTimeout, err := time.ParseDuration(httpTimeout)
 	if err != nil {
-		return nil, errors.New("could not parse http timeout value")
+		return nil, errors.New("could not parse HTTP timeout value")
 	}
 
 	parsedURL, err := url.Parse(baseURL)
 	if err != nil {
-		return nil, errors.New("could not parse url")
+		return nil, errors.New("could not parse Frankfurter URL")
 	}
+
 	if (parsedURL.Scheme != "http" && parsedURL.Scheme != "https") || parsedURL.Host == "" {
 		return nil, errors.New("Frankfurter URL must be an absolute HTTP or HTTPS URL")
+	}
+
+	parsedEconomyURL, err := url.Parse(economyAPIURL)
+	if err != nil {
+		return nil, errors.New("could not parse Economy API URL")
+	}
+
+	if (parsedEconomyURL.Scheme != "http" && parsedEconomyURL.Scheme != "https") || parsedEconomyURL.Host == "" {
+		return nil, errors.New("Economy API URL must be an absolute HTTP or HTTPS URL")
 	}
 
 	if !validCurrency(baseCurrency) {
@@ -65,28 +66,40 @@ func Load() (*Config, error) {
 	if timeParsedIngestInterval <= 0 {
 		return nil, errors.New("invalid ingest interval")
 	}
-	if timeParsedHttpTimeout <= 0 {
-		return nil, errors.New("invalid http timeout")
+
+	if timeParsedHTTPTimeout <= 0 {
+		return nil, errors.New("invalid HTTP timeout")
 	}
 
 	cfg := &Config{
 		FrankfurterBaseURL: baseURL,
 		BaseCurrency:       baseCurrency,
 		IngestInterval:     timeParsedIngestInterval,
-		HTTPTimeout:        timeParsedHttpTimeout,
+		HTTPTimeout:        timeParsedHTTPTimeout,
+		EconomyAPIURL:      economyAPIURL,
 	}
 
 	return cfg, nil
+}
+
+func getEnv(key, fallback string) string {
+	value := os.Getenv(key)
+	if value == "" {
+		return fallback
+	}
+	return value
 }
 
 func validCurrency(code string) bool {
 	if len(code) != 3 {
 		return false
 	}
+
 	for _, char := range code {
 		if char < 'A' || char > 'Z' {
 			return false
 		}
 	}
+
 	return true
 }
