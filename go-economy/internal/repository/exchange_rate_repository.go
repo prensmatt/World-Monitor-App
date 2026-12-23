@@ -268,8 +268,8 @@ func (r *ExchangeRateRepository) GetLatest(ctx context.Context, baseCurrency str
 	return rates, nil
 }
 
-func (r *ExchangeRateRepository) GetAll(ctx context.Context,baseCurrency string) ([]model.ExchangeRate, error) {
-    query := `
+func (r *ExchangeRateRepository) GetAll(ctx context.Context, baseCurrency string) ([]model.ExchangeRate, error) {
+	query := `
         SELECT
             id,
             domain_id,
@@ -285,37 +285,37 @@ func (r *ExchangeRateRepository) GetAll(ctx context.Context,baseCurrency string)
         ORDER BY rate_date DESC, quote_currency ASC
     `
 
-    rows, err := r.db.QueryContext(ctx, query, baseCurrency)
-    if err != nil {
-        return nil, fmt.Errorf("failed to query exchange rates: %w", err)
-    }
-    defer rows.Close()
+	rows, err := r.db.QueryContext(ctx, query, baseCurrency)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query exchange rates: %w", err)
+	}
+	defer rows.Close()
 
-    rates := make([]model.ExchangeRate, 0)
-    for rows.Next() {
-        var rate model.ExchangeRate
+	rates := make([]model.ExchangeRate, 0)
+	for rows.Next() {
+		var rate model.ExchangeRate
 
-        err := rows.Scan(
-            &rate.ID,
-            &rate.DomainID,
-            &rate.SourceID,
-            &rate.Date,
-            &rate.BaseCurrency,
-            &rate.QuoteCurrency,
-            &rate.Rate,
-            &rate.ContentHash,
-            &rate.UpdatedAt,
-        )
-        if err != nil {
-            return nil, fmt.Errorf("failed to scan exchange rate: %w", err)
-        }
+		err := rows.Scan(
+			&rate.ID,
+			&rate.DomainID,
+			&rate.SourceID,
+			&rate.Date,
+			&rate.BaseCurrency,
+			&rate.QuoteCurrency,
+			&rate.Rate,
+			&rate.ContentHash,
+			&rate.UpdatedAt,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("failed to scan exchange rate: %w", err)
+		}
 
-        rates = append(rates, rate)
-    }
+		rates = append(rates, rate)
+	}
 
-    if err := rows.Err(); err != nil {
-        return nil, fmt.Errorf("failed to iterate exchange rates: %w", err)
-    }
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("failed to iterate exchange rates: %w", err)
+	}
 
-    return rates, nil
+	return rates, nil
 }

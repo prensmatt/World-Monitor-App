@@ -13,19 +13,19 @@ type ExchangeRateProcessor interface {
 }
 
 type ExchangeRateReader interface {
-    GetLatestRates(ctx context.Context, baseCurrency string) ([]model.ExchangeRate, error)
-		GetAllRates(ctx context.Context, baseCurrency string) ([]model.ExchangeRate, error)
+	GetLatestRates(ctx context.Context, baseCurrency string) ([]model.ExchangeRate, error)
+	GetAllRates(ctx context.Context, baseCurrency string) ([]model.ExchangeRate, error)
 }
 
 type ExchangeRateHandler struct {
-  service ExchangeRateProcessor
-  reader  ExchangeRateReader
+	service ExchangeRateProcessor
+	reader  ExchangeRateReader
 }
 
 func NewExchangeRateHandler(s ExchangeRateProcessor, r ExchangeRateReader) *ExchangeRateHandler {
 	return &ExchangeRateHandler{
 		service: s,
-		reader: r,
+		reader:  r,
 	}
 }
 
@@ -69,51 +69,51 @@ func (h *ExchangeRateHandler) CreateExchangeRates(w http.ResponseWriter, r *http
 }
 
 func (h *ExchangeRateHandler) GetLatestExchangeRates(w http.ResponseWriter, r *http.Request) {
-    if r.Method != http.MethodGet {
-        http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-        return
-    }
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
 
-    baseCurrency := r.URL.Query().Get("base")
-    if baseCurrency == "" {
-        baseCurrency = "USD"
-    }
+	baseCurrency := r.URL.Query().Get("base")
+	if baseCurrency == "" {
+		baseCurrency = "USD"
+	}
 
-    rates, err := h.reader.GetLatestRates(r.Context(), baseCurrency)
-    if err != nil {
-        http.Error(w, err.Error(), http.StatusBadRequest)
-        return
-    }
+	rates, err := h.reader.GetLatestRates(r.Context(), baseCurrency)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
 
-    w.Header().Set("Content-Type", "application/json")
-    w.WriteHeader(http.StatusOK)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
 
-    if err := json.NewEncoder(w).Encode(rates); err != nil {
-        return
-    }
+	if err := json.NewEncoder(w).Encode(rates); err != nil {
+		return
+	}
 }
 
 func (h *ExchangeRateHandler) GetAllExchangeRates(w http.ResponseWriter, r *http.Request) {
-    if r.Method != http.MethodGet {
-        http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-        return
-    }
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
 
-    baseCurrency := r.URL.Query().Get("base")
-    if baseCurrency == "" {
-        baseCurrency = "USD"
-    }
+	baseCurrency := r.URL.Query().Get("base")
+	if baseCurrency == "" {
+		baseCurrency = "USD"
+	}
 
-    rates, err := h.reader.GetAllRates(r.Context(), baseCurrency)
-    if err != nil {
-        http.Error(w, err.Error(), http.StatusBadRequest)
-        return
-    }
+	rates, err := h.reader.GetAllRates(r.Context(), baseCurrency)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
 
-    w.Header().Set("Content-Type", "application/json")
-    w.WriteHeader(http.StatusOK)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
 
-    if err := json.NewEncoder(w).Encode(rates); err != nil {
-        return
-    }
+	if err := json.NewEncoder(w).Encode(rates); err != nil {
+		return
+	}
 }

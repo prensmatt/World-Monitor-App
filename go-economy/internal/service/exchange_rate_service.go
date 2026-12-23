@@ -112,19 +112,19 @@ func (s *ExchangeRateService) GetLatestRates(
 }
 
 func (s *ExchangeRateService) GetAllRates(
-    ctx context.Context,
-    baseCurrency string,
+	ctx context.Context,
+	baseCurrency string,
 ) ([]model.ExchangeRate, error) {
-    baseCurrency = strings.ToUpper(strings.TrimSpace(baseCurrency))
+	baseCurrency = strings.ToUpper(strings.TrimSpace(baseCurrency))
 
-    if !regexp.MustCompile(`^[A-Z]{3}$`).MatchString(baseCurrency) {
-        return nil, fmt.Errorf("invalid base currency")
-    }
+	if !regexp.MustCompile(`^[A-Z]{3}$`).MatchString(baseCurrency) {
+		return nil, fmt.Errorf("invalid base currency")
+	}
 
-    rates, err := s.repository.GetAll(ctx, baseCurrency)
-    if err != nil {
-        return nil, fmt.Errorf("failed to get exchange rates: %w", err)
-    }
+	rates, err := s.repository.GetAll(ctx, baseCurrency)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get exchange rates: %w", err)
+	}
 
-    return rates, nil
+	return rates, nil
 }

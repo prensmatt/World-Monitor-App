@@ -1,4 +1,3 @@
-
 package main
 
 import (
@@ -16,6 +15,8 @@ import (
 	"go-economy/internal/handler"
 	"go-economy/internal/repository"
 	"go-economy/internal/service"
+
+	"github.com/rs/cors"
 )
 
 func main() {
@@ -36,18 +37,31 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/v1/exchange-rates/latest", exchangeRateHandler.GetLatestExchangeRates)
 	mux.HandleFunc("/api/v1/exchange-rates", func(w http.ResponseWriter, r *http.Request) {
-    switch r.Method {
-    case http.MethodPost:
-        exchangeRateHandler.CreateExchangeRates(w, r)
-    case http.MethodGet:
-        exchangeRateHandler.GetAllExchangeRates(w, r)
-    default:
-        http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-    }
-})
+		switch r.Method {
+		case http.MethodPost:
+			exchangeRateHandler.CreateExchangeRates(w, r)
+		case http.MethodGet:
+			exchangeRateHandler.GetAllExchangeRates(w, r)
+		default:
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		}
+	})
 	server := &http.Server{
-		Addr:         ":" + cfg.ServerPort,
-		Handler:      mux,
+		Addr: ":" + cfg.ServerPort,
+		Handler: cors.New(cors.Options{
+			AllowedOrigins: []string{
+				"http://localhost:5500",
+				"http://127.0.0.1:5500",
+			},
+			AllowedMethods: []string{
+				"GET",
+				"POST",
+				"OPTIONS",
+			},
+			AllowedHeaders: []string{
+				"Content-Type",
+			},
+		}).Handler(mux),
 		ReadTimeout:  10 * time.Second,
 		WriteTimeout: 15 * time.Second,
 		IdleTimeout:  60 * time.Second,
