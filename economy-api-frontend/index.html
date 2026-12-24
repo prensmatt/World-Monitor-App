@@ -4,15 +4,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>World Monitor | Economy Dashboard</title>
+
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
     <div class="app-container">
+
         <aside class="sidebar">
+
             <div class="brand">
                 <div class="brand-icon">W</div>
+
                 <div>
                     <h2>World Monitor</h2>
                     <span>Economy Service</span>
@@ -21,9 +26,11 @@
 
             <nav>
                 <p class="nav-label">MENU</p>
+
                 <a href="#" class="nav-link active">
                     <span>▦</span> Dashboard
                 </a>
+
                 <a href="#rates-section" class="nav-link">
                     <span>⇄</span> Exchange Rates
                 </a>
@@ -32,11 +39,15 @@
             <div class="sidebar-footer">
                 <span class="status-dot"></span>
                 <span>Economy API</span>
-                <span class="online-text" id="api-status">Checking...</span>
+                <span class="online-text" id="api-status">
+                    Checking...
+                </span>
             </div>
+
         </aside>
 
         <main class="main-content">
+
             <header class="topbar">
                 <div>
                     <h1>Economy Dashboard</h1>
@@ -49,11 +60,13 @@
             </header>
 
             <section class="stats-grid">
+
                 <div class="stat-card">
                     <div class="stat-header">
                         <span>Total Records</span>
                         <span class="stat-icon">▤</span>
                     </div>
+
                     <h2 id="total-records">--</h2>
                     <p>Stored exchange rates</p>
                 </div>
@@ -63,6 +76,7 @@
                         <span>Base Currency</span>
                         <span class="stat-icon">◎</span>
                     </div>
+
                     <h2 id="base-currency">USD</h2>
                     <p>Selected base currency</p>
                 </div>
@@ -72,6 +86,7 @@
                         <span>Quote Currencies</span>
                         <span class="stat-icon">⇄</span>
                     </div>
+
                     <h2 id="quote-count">--</h2>
                     <p>Unique quote currencies</p>
                 </div>
@@ -81,12 +96,15 @@
                         <span>Latest Date</span>
                         <span class="stat-icon">◷</span>
                     </div>
+
                     <h2 id="latest-date">--</h2>
                     <p>Latest available rate date</p>
                 </div>
+
             </section>
 
             <section class="table-section" id="rates-section">
+
                 <div class="table-header">
                     <div>
                         <h2>Exchange Rates</h2>
@@ -95,8 +113,12 @@
                 </div>
 
                 <div class="filters">
+
                     <div class="filter-group">
-                        <label for="base-filter">Base Currency</label>
+                        <label for="base-filter">
+                            Base Currency
+                        </label>
+
                         <select id="base-filter">
                             <option value="USD">USD</option>
                             <option value="EUR">EUR</option>
@@ -107,7 +129,10 @@
                     </div>
 
                     <div class="filter-group search-group">
-                        <label for="search-input">Search Quote Currency</label>
+                        <label for="search-input">
+                            Search Quote Currency
+                        </label>
+
                         <input
                             type="text"
                             id="search-input"
@@ -116,7 +141,10 @@
                     </div>
 
                     <div class="filter-group">
-                        <label for="sort-filter">Sort By</label>
+                        <label for="sort-filter">
+                            Sort By
+                        </label>
+
                         <select id="sort-filter">
                             <option value="quote">Currency</option>
                             <option value="rate-desc">Rate: Highest first</option>
@@ -124,6 +152,7 @@
                             <option value="date-desc">Date: Newest first</option>
                         </select>
                     </div>
+
                 </div>
 
                 <div id="error-message" class="error-message hidden"></div>
@@ -133,6 +162,7 @@
                 </div>
 
                 <div class="table-wrapper">
+
                     <table>
                         <thead>
                             <tr>
@@ -144,6 +174,7 @@
                                 <th>Last Updated</th>
                             </tr>
                         </thead>
+
                         <tbody id="rates-table-body">
                             <tr>
                                 <td colspan="6" class="empty-state">
@@ -152,20 +183,25 @@
                             </tr>
                         </tbody>
                     </table>
+
                 </div>
 
                 <div class="table-footer">
                     <span id="results-count">0 records</span>
                 </div>
+
             </section>
 
             <footer>
                 World Monitor Economy Service
                 <span>Powered by Go & PostgreSQL</span>
             </footer>
+
         </main>
+
     </div>
 
     <script src="js/app.js"></script>
+
 </body>
 </html>

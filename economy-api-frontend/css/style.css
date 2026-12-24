@@ -408,3 +408,36 @@ footer {
         gap: 8px;
     }
 }
+
+
+/* Currency flags */
+
+.currency-flag {
+    width: 20px;
+    height: 15px;
+    object-fit: cover;
+    border-radius: 2px;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+.currency-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+/* Currency dropdown */
+
+#base-filter {
+    cursor: pointer;
+}
+
+/* Base currency dashboard card */
+
+#base-currency {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}

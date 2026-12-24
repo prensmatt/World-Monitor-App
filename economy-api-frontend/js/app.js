@@ -1,6 +1,81 @@
 
 const API_BASE_URL = "http://localhost:8085/api/v1";
 
+const currencyCountryMap = {
+    USD: "us",
+    EUR: "eu",
+    GBP: "gb",
+    JPY: "jp",
+    AZN: "az",
+    TRY: "tr",
+    RUB: "ru",
+    CHF: "ch",
+    CAD: "ca",
+    AUD: "au",
+    NZD: "nz",
+    CNY: "cn",
+    INR: "in",
+    KRW: "kr",
+    BRL: "br",
+    MXN: "mx",
+    SGD: "sg",
+    HKD: "hk",
+    SEK: "se",
+    NOK: "no",
+    DKK: "dk",
+    PLN: "pl",
+    CZK: "cz",
+    HUF: "hu",
+    UAH: "ua",
+    AED: "ae",
+    SAR: "sa",
+    AFN: "af",
+    AMD: "am",
+    GEL: "ge",
+    KZT: "kz",
+    PKR: "pk",
+    THB: "th",
+    IDR: "id",
+    MYR: "my",
+    PHP: "ph",
+    VND: "vn",
+    ZAR: "za",
+    EGP: "eg",
+    ILS: "il"
+};
+
+const currencyFlagEmojiMap = {
+    EUR: "🇪🇺"
+};
+
+function getCurrencyFlag(currency) {
+    const countryCode = currencyCountryMap[currency];
+
+    if (!countryCode) {
+        return "";
+    }
+
+    return `https://flagcdn.com/20x15/${countryCode}.png`;
+}
+
+function getCurrencyFlagEmoji(currency) {
+    if (currencyFlagEmojiMap[currency]) {
+        return currencyFlagEmojiMap[currency];
+    }
+
+    const countryCode = currencyCountryMap[currency];
+
+    if (!countryCode || countryCode.length !== 2) {
+        return "🏳️";
+    }
+
+    return String.fromCodePoint(
+        ...[...countryCode.toUpperCase()].map(
+            char => 127397 + char.charCodeAt(0)
+        )
+    );
+}
+
 const elements = {
     totalRecords: document.getElementById("total-records"),
     baseCurrency: document.getElementById("base-currency"),
@@ -18,6 +93,44 @@ const elements = {
 };
 
 let allRates = [];
+
+function renderCurrency(currency) {
+    const code = escapeHTML(currency);
+    const flagURL = getCurrencyFlag(currency);
+    const flagEmoji = getCurrencyFlagEmoji(currency);
+
+    if (!flagURL) {
+        return `
+            <span class="currency-badge">
+                ${flagEmoji ? flagEmoji + " " : ""}
+                ${code}
+            </span>
+        `;
+    }
+
+    return `
+        <span class="currency-badge">
+            <img
+                src="${flagURL}"
+                alt=""
+                class="currency-flag"
+                loading="lazy"
+                onerror="this.style.display='none'"
+            >
+            ${code}
+        </span>
+    `;
+}
+
+// Add flags to currency dropdown.
+function updateCurrencyDropdown() {
+    Array.from(elements.baseFilter.options).forEach(option => {
+        const currency = option.value;
+
+        option.textContent =
+            `${getCurrencyFlagEmoji(currency)} ${currency}`;
+    });
+}
 
 async function loadExchangeRates() {
     const baseCurrency = elements.baseFilter.value;
@@ -91,7 +204,7 @@ function updateDashboard() {
     elements.totalRecords.textContent = allRates.length;
 
     elements.baseCurrency.textContent =
-        elements.baseFilter.value;
+        `${getCurrencyFlagEmoji(elements.baseFilter.value)} ${elements.baseFilter.value}`;
 
     elements.quoteCount.textContent =
         uniqueCurrencies.size;
@@ -142,14 +255,10 @@ function renderTable() {
             <td>${escapeHTML(rate.id)}</td>
             <td>${formatDate(rate.date)}</td>
             <td>
-                <span class="currency-badge">
-                    ${escapeHTML(rate.base_currency)}
-                </span>
+                ${renderCurrency(rate.base_currency)}
             </td>
             <td>
-                <span class="currency-badge">
-                    ${escapeHTML(rate.quote_currency)}
-                </span>
+                ${renderCurrency(rate.quote_currency)}
             </td>
             <td class="rate-value">
                 ${formatRate(rate.rate)}
@@ -246,4 +355,5 @@ elements.sortFilter.addEventListener(
 
 // Initial load
 
+updateCurrencyDropdown();
 loadExchangeRates();
