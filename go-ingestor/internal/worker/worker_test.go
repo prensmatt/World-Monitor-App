@@ -50,7 +50,7 @@ func TestWorker_Run_Success(t *testing.T) {
 	if err != nil {
 		t.Fatalf("expected no errors, got %v", err)
 	}
-	if len(nRates) != 1 {
+	if len(nRates) != 2 {
 		t.Fatalf("expected one item, got %d", len(nRates))
 	}
 	if nRates[0].Base != "USD" || nRates[0].Quote != "EUR" || nRates[0].Rate != 0.85 {
@@ -60,7 +60,7 @@ func TestWorker_Run_Success(t *testing.T) {
 	if !mockPub.called {
     t.Fatal("expected publisher to be called")
   }
-	if len(mockPub.rates) != 1 {
+	if len(mockPub.rates) != 2 {
     t.Fatalf("expected publisher to receive one rate, got %d", len(mockPub.rates))
 	}
 }

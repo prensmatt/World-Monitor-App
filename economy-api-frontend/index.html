@@ -4,204 +4,431 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>World Monitor | Economy Dashboard</title>
-
+    <title>World Monitor | Economy</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <div class="app-container">
+<div class="app-container">
 
-        <aside class="sidebar">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>World Monitor</h2>
+            <p>Economy Dashboard</p>
+        </div>
 
-            <div class="brand">
-                <div class="brand-icon">W</div>
+        <nav class="sidebar-nav">
+            <a href="#dashboard-section" class="nav-link active">
+                <span>▦</span>
+                Dashboard
+            </a>
 
+            <a href="#rates-section" class="nav-link">
+                <span>⇄</span>
+                Exchange Rates
+            </a>
+
+            <a href="#archive-section" class="nav-link">
+                <span>▤</span>
+                Archived Data
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>World Monitor</p>
+            <span>Economy Service</span>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Topbar -->
+        <header class="topbar">
+            <div>
+                <h1>Economy Dashboard</h1>
+                <p>Monitor global currency exchange rates.</p>
+            </div>
+
+            <div class="api-status">
+                <span class="status-indicator"></span>
+                <span id="api-status">Checking API...</span>
+            </div>
+        </header>
+
+        <!-- Dashboard -->
+        <section id="dashboard-section" class="page-section active">
+
+            <div class="section-header">
                 <div>
-                    <h2>World Monitor</h2>
-                    <span>Economy Service</span>
+                    <h2>Overview</h2>
+                    <p>Current exchange rate statistics.</p>
                 </div>
             </div>
 
-            <nav>
-                <p class="nav-label">MENU</p>
-
-                <a href="#" class="nav-link active">
-                    <span>▦</span> Dashboard
-                </a>
-
-                <a href="#rates-section" class="nav-link">
-                    <span>⇄</span> Exchange Rates
-                </a>
-            </nav>
-
-            <div class="sidebar-footer">
-                <span class="status-dot"></span>
-                <span>Economy API</span>
-                <span class="online-text" id="api-status">
-                    Checking...
-                </span>
-            </div>
-
-        </aside>
-
-        <main class="main-content">
-
-            <header class="topbar">
-                <div>
-                    <h1>Economy Dashboard</h1>
-                    <p>Monitor and explore exchange rates</p>
-                </div>
-
-                <button id="refresh-btn" class="refresh-btn">
-                    ↻ Refresh Data
-                </button>
-            </header>
-
-            <section class="stats-grid">
+            <!-- Statistics -->
+            <div class="stats-grid">
 
                 <div class="stat-card">
-                    <div class="stat-header">
-                        <span>Total Records</span>
-                        <span class="stat-icon">▤</span>
+                    <div class="stat-card-header">
+                        <span>Total Exchange Rates</span>
+                        <span class="stat-icon">↗</span>
                     </div>
-
-                    <h2 id="total-records">--</h2>
-                    <p>Stored exchange rates</p>
+                    <h3 id="total-records">0</h3>
+                    <p>Available currency pairs</p>
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-header">
+                    <div class="stat-card-header">
                         <span>Base Currency</span>
                         <span class="stat-icon">◎</span>
                     </div>
-
-                    <h2 id="base-currency">USD</h2>
+                    <h3 id="base-currency">USD</h3>
                     <p>Selected base currency</p>
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-header">
+                    <div class="stat-card-header">
                         <span>Quote Currencies</span>
-                        <span class="stat-icon">⇄</span>
+                        <span class="stat-icon">◈</span>
                     </div>
-
-                    <h2 id="quote-count">--</h2>
-                    <p>Unique quote currencies</p>
+                    <h3 id="quote-currencies">0</h3>
+                    <p>Different currencies</p>
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-header">
-                        <span>Latest Date</span>
+                    <div class="stat-card-header">
+                        <span>Latest Data</span>
                         <span class="stat-icon">◷</span>
                     </div>
-
-                    <h2 id="latest-date">--</h2>
+                    <h3 id="latest-date">-</h3>
                     <p>Latest available rate date</p>
                 </div>
 
-            </section>
+            </div>
 
-            <section class="table-section" id="rates-section">
+            <!-- Currency Converter -->
+            <section class="converter-section">
 
-                <div class="table-header">
+                <div class="section-header">
                     <div>
-                        <h2>Exchange Rates</h2>
-                        <p>Browse available exchange rate records</p>
+                        <h2>Currency Converter</h2>
+                        <p>Convert currencies using rates from your database.</p>
                     </div>
                 </div>
 
-                <div class="filters">
+                <div class="converter-card">
 
-                    <div class="filter-group">
-                        <label for="base-filter">
-                            Base Currency
-                        </label>
+                    <div class="converter-inputs">
 
-                        <select id="base-filter">
-                            <option value="USD">USD</option>
-                            <option value="EUR">EUR</option>
-                            <option value="GBP">GBP</option>
-                            <option value="AZN">AZN</option>
-                            <option value="JPY">JPY</option>
-                        </select>
-                    </div>
+                        <div class="converter-field amount-field">
+                            <label for="converter-amount">Amount</label>
+                            <input
+                                type="number"
+                                id="converter-amount"
+                                value="1"
+                                min="0"
+                                step="any"
+                                placeholder="Enter amount"
+                            >
+                        </div>
 
-                    <div class="filter-group search-group">
-                        <label for="search-input">
-                            Search Quote Currency
-                        </label>
+                        <div class="converter-field">
+                            <label for="converter-base">From</label>
+                            <select id="converter-base">
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                                <option value="GBP">GBP</option>
+                                <option value="AZN">AZN</option>
+                                <option value="JPY">JPY</option>
+                                <option value="TRY">TRY</option>
+                                <option value="RUB">RUB</option>
+                                <option value="CHF">CHF</option>
+                                <option value="CAD">CAD</option>
+                                <option value="AUD">AUD</option>
+                                <option value="NZD">NZD</option>
+                                <option value="CNY">CNY</option>
+                                <option value="INR">INR</option>
+                                <option value="KRW">KRW</option>
+                                <option value="BRL">BRL</option>
+                                <option value="MXN">MXN</option>
+                                <option value="SGD">SGD</option>
+                                <option value="HKD">HKD</option>
+                                <option value="SEK">SEK</option>
+                                <option value="NOK">NOK</option>
+                                <option value="DKK">DKK</option>
+                                <option value="PLN">PLN</option>
+                                <option value="CZK">CZK</option>
+                                <option value="HUF">HUF</option>
+                                <option value="UAH">UAH</option>
+                                <option value="AED">AED</option>
+                                <option value="SAR">SAR</option>
+                                <option value="AFN">AFN</option>
+                                <option value="AMD">AMD</option>
+                                <option value="GEL">GEL</option>
+                                <option value="KZT">KZT</option>
+                                <option value="PKR">PKR</option>
+                                <option value="THB">THB</option>
+                                <option value="IDR">IDR</option>
+                                <option value="MYR">MYR</option>
+                                <option value="PHP">PHP</option>
+                                <option value="VND">VND</option>
+                                <option value="ZAR">ZAR</option>
+                                <option value="EGP">EGP</option>
+                                <option value="ILS">ILS</option>
+                            </select>
+                        </div>
 
-                        <input
-                            type="text"
-                            id="search-input"
-                            placeholder="Search EUR, GBP, JPY..."
+                        <button
+                            type="button"
+                            id="swap-currencies-btn"
+                            class="swap-currencies-btn"
+                            title="Swap currencies"
+                            aria-label="Swap currencies"
                         >
+                            ⇄
+                        </button>
+
+                        <div class="converter-field">
+                            <label for="converter-quote">To</label>
+                            <select id="converter-quote">
+                                <option value="AZN">AZN</option>
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                                <option value="GBP">GBP</option>
+                                <option value="JPY">JPY</option>
+                                <option value="TRY">TRY</option>
+                                <option value="RUB">RUB</option>
+                                <option value="CHF">CHF</option>
+                                <option value="CAD">CAD</option>
+                                <option value="AUD">AUD</option>
+                                <option value="NZD">NZD</option>
+                                <option value="CNY">CNY</option>
+                                <option value="INR">INR</option>
+                                <option value="KRW">KRW</option>
+                                <option value="BRL">BRL</option>
+                                <option value="MXN">MXN</option>
+                                <option value="SGD">SGD</option>
+                                <option value="HKD">HKD</option>
+                                <option value="SEK">SEK</option>
+                                <option value="NOK">NOK</option>
+                                <option value="DKK">DKK</option>
+                                <option value="PLN">PLN</option>
+                                <option value="CZK">CZK</option>
+                                <option value="HUF">HUF</option>
+                                <option value="UAH">UAH</option>
+                                <option value="AED">AED</option>
+                                <option value="SAR">SAR</option>
+                                <option value="AFN">AFN</option>
+                                <option value="AMD">AMD</option>
+                                <option value="GEL">GEL</option>
+                                <option value="KZT">KZT</option>
+                                <option value="PKR">PKR</option>
+                                <option value="THB">THB</option>
+                                <option value="IDR">IDR</option>
+                                <option value="MYR">MYR</option>
+                                <option value="PHP">PHP</option>
+                                <option value="VND">VND</option>
+                                <option value="ZAR">ZAR</option>
+                                <option value="EGP">EGP</option>
+                                <option value="ILS">ILS</option>
+                            </select>
+                        </div>
+
                     </div>
 
-                    <div class="filter-group">
-                        <label for="sort-filter">
-                            Sort By
-                        </label>
-
-                        <select id="sort-filter">
-                            <option value="quote">Currency</option>
-                            <option value="rate-desc">Rate: Highest first</option>
-                            <option value="rate-asc">Rate: Lowest first</option>
-                            <option value="date-desc">Date: Newest first</option>
-                        </select>
+                    <div class="converter-result">
+                        <p>Converted Amount</p>
+                        <h2 id="converter-result">-</h2>
+                        <span id="converter-rate">
+                            Exchange rate unavailable
+                        </span>
                     </div>
 
-                </div>
+                    <div
+                        id="converter-error"
+                        class="error-message hidden"
+                    ></div>
 
-                <div id="error-message" class="error-message hidden"></div>
-
-                <div id="loading" class="loading hidden">
-                    Loading exchange rates...
-                </div>
-
-                <div class="table-wrapper">
-
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Date</th>
-                                <th>Base Currency</th>
-                                <th>Quote Currency</th>
-                                <th>Exchange Rate</th>
-                                <th>Last Updated</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="rates-table-body">
-                            <tr>
-                                <td colspan="6" class="empty-state">
-                                    Loading data...
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                </div>
-
-                <div class="table-footer">
-                    <span id="results-count">0 records</span>
                 </div>
 
             </section>
 
-            <footer>
-                World Monitor Economy Service
-                <span>Powered by Go & PostgreSQL</span>
-            </footer>
+        </section>
 
-        </main>
+        <!-- Current Exchange Rates -->
+        <section id="rates-section" class="page-section">
 
-    </div>
+            <div class="section-header">
+                <div>
+                    <h2>Current Exchange Rates</h2>
+                    <p>Latest available currency exchange rates.</p>
+                </div>
 
-    <script src="js/app.js"></script>
+                <button id="refresh-btn" class="btn-primary">
+                    ↻ Refresh
+                </button>
+            </div>
 
+            <div class="filters">
+
+                <div class="filter-group">
+                    <label for="base-currency-filter">Base Currency</label>
+                    <select id="base-currency-filter">
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="GBP">GBP</option>
+                        <option value="AZN">AZN</option>
+                        <option value="JPY">JPY</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="search-input">Search Quote Currency</label>
+                    <input
+                        type="text"
+                        id="search-input"
+                        placeholder="Search currency..."
+                    >
+                </div>
+
+                <div class="filter-group">
+                    <label for="sort-select">Sort By</label>
+                    <select id="sort-select">
+                        <option value="quote-asc">Currency A-Z</option>
+                        <option value="quote-desc">Currency Z-A</option>
+                        <option value="rate-asc">Rate: Low to High</option>
+                        <option value="rate-desc">Rate: High to Low</option>
+                        <option value="date-desc">Newest Date</option>
+                        <option value="date-asc">Oldest Date</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div id="error-message" class="error-message hidden"></div>
+
+            <div id="loading" class="loading hidden">
+                Loading exchange rates...
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Quote Currency</th>
+                            <th>Base Currency</th>
+                            <th>Exchange Rate</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rates-table-body">
+                        <tr>
+                            <td colspan="4">Loading exchange rates...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- Archived Exchange Rates -->
+        <section id="archive-section" class="page-section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Archived Exchange Rates</h2>
+                    <p>Search historical exchange rate records.</p>
+                </div>
+            </div>
+
+            <div class="filters">
+
+                <div class="filter-group">
+                    <label for="archive-base">Base Currency</label>
+                    <select id="archive-base">
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="GBP">GBP</option>
+                        <option value="AZN">AZN</option>
+                        <option value="JPY">JPY</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="archive-quote">Quote Currency</label>
+                    <input
+                        type="text"
+                        id="archive-quote"
+                        placeholder="e.g. AZN"
+                        maxlength="3"
+                    >
+                </div>
+
+                <div class="filter-group">
+                    <label for="archive-from">From Date</label>
+                    <input type="date" id="archive-from">
+                </div>
+
+                <div class="filter-group">
+                    <label for="archive-to">To Date</label>
+                    <input type="date" id="archive-to">
+                </div>
+
+                <button id="archive-search-btn" class="btn-primary">
+                    Search Archive
+                </button>
+
+            </div>
+
+            <div id="archive-error" class="error-message hidden"></div>
+
+            <div id="archive-loading" class="loading hidden">
+                Loading archived records...
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Base Currency</th>
+                            <th>Quote Currency</th>
+                            <th>Exchange Rate</th>
+                            <th>Updated At</th>
+                        </tr>
+                    </thead>
+                    <tbody id="archive-table-body">
+                        <tr>
+                            <td colspan="5">Search for archived records.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <button id="archive-prev-btn" disabled>
+                    Previous
+                </button>
+
+                <span id="archive-page-info">Page 1 of 0</span>
+
+                <button id="archive-next-btn" disabled>
+                    Next
+                </button>
+            </div>
+
+        </section>
+
+        <footer class="main-footer">
+            <p>World Monitor Economy Service</p>
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="js/app.js"></script>
 </body>
 </html>

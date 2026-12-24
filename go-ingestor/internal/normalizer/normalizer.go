@@ -30,15 +30,18 @@ func Normalize(rawRates []provider.RawRate) ([]NormalizedRate, error) {
 			continue
 		}
 
+		// Parse date.
 		nDate, err := time.Parse("2006-01-02", rate.Date)
 		if err != nil {
 			return nil, fmt.Errorf("invalid date %q: %w", rate.Date, err)
 		}
 
+		// Validate original rate.
 		if rate.Rate <= 0 || math.IsNaN(rate.Rate) || math.IsInf(rate.Rate, 0) {
 			return nil, fmt.Errorf("invalid exchange rate: %f", rate.Rate)
 		}
 
+		// Original exchange rate.
 		normalizedRate := NormalizedRate{
 			Date:  nDate,
 			Base:  rate.Base,
@@ -47,6 +50,26 @@ func Normalize(rawRates []provider.RawRate) ([]NormalizedRate, error) {
 		}
 
 		normalizedRates = append(normalizedRates, normalizedRate)
+
+		// Calculate inverse exchange rate.
+		inverseRate := 1 / rate.Rate
+
+		if inverseRate <= 0 || math.IsNaN(inverseRate) || math.IsInf(inverseRate, 0) {
+			return nil, fmt.Errorf(
+				"invalid inverse exchange rate for %s/%s",
+				rate.Base,
+				rate.Quote,
+			)
+		}
+
+		inverseNormalizedRate := NormalizedRate{
+			Date:  nDate,
+			Base:  rate.Quote,
+			Quote: rate.Base,
+			Rate:  inverseRate,
+		}
+
+		normalizedRates = append(normalizedRates, inverseNormalizedRate)
 	}
 
 	return normalizedRates, nil

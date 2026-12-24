@@ -1,3 +1,4 @@
+
 package main
 
 import (
@@ -33,19 +34,43 @@ func main() {
 
 	exchangeRateRepo := repository.NewExchangeRateRepository(db)
 	exchangeRateService := service.NewExchangeRateService(exchangeRateRepo)
-	exchangeRateHandler := handler.NewExchangeRateHandler(exchangeRateService, exchangeRateService)
+	exchangeRateHandler := handler.NewExchangeRateHandler(
+		exchangeRateService,
+		exchangeRateService,
+	)
+
 	mux := http.NewServeMux()
-	mux.HandleFunc("/api/v1/exchange-rates/latest", exchangeRateHandler.GetLatestExchangeRates)
+
+	// Latest exchange rates
+	mux.HandleFunc(
+		"/api/v1/exchange-rates/latest",
+		exchangeRateHandler.GetLatestExchangeRates,
+	)
+
+	// Archived exchange rates
+	mux.HandleFunc("/api/v1/exchange-rates/archive", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+
+		exchangeRateHandler.GetArchivedExchangeRates(w, r)
+	})
+
+	// Create and retrieve current exchange rates
 	mux.HandleFunc("/api/v1/exchange-rates", func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodPost:
 			exchangeRateHandler.CreateExchangeRates(w, r)
+
 		case http.MethodGet:
 			exchangeRateHandler.GetAllExchangeRates(w, r)
+
 		default:
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
 	})
+
 	server := &http.Server{
 		Addr: ":" + cfg.ServerPort,
 		Handler: cors.New(cors.Options{

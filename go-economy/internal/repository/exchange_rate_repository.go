@@ -484,3 +484,16 @@ func normalizeDate(date time.Time) time.Time {
 		time.UTC,
 	)
 }
+
+func generateContentHash(rate model.ExchangeRate) string {
+	date := rate.Date.Format("2006-01-02")
+
+	data := date + "|" +
+		rate.BaseCurrency + "|" +
+		rate.QuoteCurrency + "|" +
+		strconv.FormatFloat(rate.Rate, 'g', -1, 64)
+
+	hash := sha256.Sum256([]byte(data))
+
+	return hex.EncodeToString(hash[:])
+}

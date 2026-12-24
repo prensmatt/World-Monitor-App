@@ -19,7 +19,7 @@ func TestNormalize_Success(t *testing.T) {
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
-	if len(nRates) != 1 {
+	if len(nRates) != 2 {
 		t.Fatalf("expected 1 normalized rate, got %d", len(nRates))
 	}
 	if nRates[0].Base != "USD" {
@@ -71,7 +71,7 @@ func TestNormalize_InvalidCurrency(t *testing.T) {
 		t.Fatalf("expected no error, got %v", err)
 	}
 
-	if len(rates) != 1 {
+	if len(rates) != 2 {
 		t.Fatalf("expected 1 valid rate, got %d", len(rates))
 	}
 
@@ -102,7 +102,7 @@ func TestNormalize_SameCurrency(t *testing.T) {
 		t.Fatalf("expected no error, got %v", err)
 	}
 
-	if len(rates) != 1 {
+	if len(rates) != 2 {
 		t.Fatalf("expected 1 valid rate, got %d", len(rates))
 	}
 

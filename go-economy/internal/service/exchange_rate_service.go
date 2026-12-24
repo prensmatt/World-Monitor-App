@@ -15,6 +15,7 @@ type ExchangeRateSaver interface {
 	SaveMany(ctx context.Context, rates []model.ExchangeRate) error
 	GetLatest(ctx context.Context, baseCurrency string) ([]model.ExchangeRate, error)
 	GetAll(ctx context.Context, baseCurrency string) ([]model.ExchangeRate, error)
+	GetArchived(ctx context.Context,baseCurrency string,quoteCurrency string,fromDate string,toDate string,limit int,offset int) ([]model.ExchangeRate, int, error)
 }
 
 type ExchangeRateService struct {
@@ -127,4 +128,75 @@ func (s *ExchangeRateService) GetAllRates(
 	}
 
 	return rates, nil
+}
+
+
+func (s *ExchangeRateService) GetArchivedRates(ctx context.Context,baseCurrency string,quoteCurrency string,fromDate string,toDate string,page int,limit int) ([]model.ExchangeRate, int, error) {
+
+	baseCurrency = strings.ToUpper(strings.TrimSpace(baseCurrency))
+	quoteCurrency = strings.ToUpper(strings.TrimSpace(quoteCurrency))
+
+	if !isValidCurrencyCode(baseCurrency) {
+		return nil, 0, fmt.Errorf("invalid base currency")
+	}
+
+	if quoteCurrency != "" && !isValidCurrencyCode(quoteCurrency) {
+		return nil, 0, fmt.Errorf("invalid quote currency")
+	}
+
+	if page < 1 {
+		return nil, 0, fmt.Errorf("page must be greater than 0")
+	}
+
+	if limit < 1 || limit > 100 {
+		return nil, 0, fmt.Errorf("limit must be between 1 and 100")
+	}
+
+	if fromDate != "" {
+		if _, err := time.Parse("2006-01-02", fromDate); err != nil {
+			return nil, 0, fmt.Errorf("invalid from date, expected YYYY-MM-DD")
+		}
+	}
+
+	if toDate != "" {
+		if _, err := time.Parse("2006-01-02", toDate); err != nil {
+			return nil, 0, fmt.Errorf("invalid to date, expected YYYY-MM-DD")
+		}
+	}
+
+	if fromDate != "" && toDate != "" && fromDate > toDate {
+		return nil, 0, fmt.Errorf("from date cannot be later than to date")
+	}
+
+	offset := (page - 1) * limit
+
+	rates, totalRecords, err := s.repository.GetArchived(
+		ctx,
+		baseCurrency,
+		quoteCurrency,
+		fromDate,
+		toDate,
+		limit,
+		offset,
+	)
+
+	if err != nil {
+		return nil, 0, fmt.Errorf("failed to get archived exchange rates: %w", err)
+	}
+
+	return rates, totalRecords, nil
+}
+
+func isValidCurrencyCode(code string) bool {
+	if len(code) != 3 {
+		return false
+	}
+
+	for _, char := range code {
+		if char < 'A' || char > 'Z' {
+			return false
+		}
+	}
+
+	return true
 }

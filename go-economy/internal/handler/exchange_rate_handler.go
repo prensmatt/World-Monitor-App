@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strconv"
 
 	"go-economy/internal/model"
 )
@@ -15,6 +16,16 @@ type ExchangeRateProcessor interface {
 type ExchangeRateReader interface {
 	GetLatestRates(ctx context.Context, baseCurrency string) ([]model.ExchangeRate, error)
 	GetAllRates(ctx context.Context, baseCurrency string) ([]model.ExchangeRate, error)
+	GetArchivedRates(
+		ctx context.Context,
+		baseCurrency string,
+		quoteCurrency string,
+		fromDate string,
+		toDate string,
+		page int,
+		limit int,
+	) ([]model.ExchangeRate, int, error)
+
 }
 
 type ExchangeRateHandler struct {
@@ -114,6 +125,76 @@ func (h *ExchangeRateHandler) GetAllExchangeRates(w http.ResponseWriter, r *http
 	w.WriteHeader(http.StatusOK)
 
 	if err := json.NewEncoder(w).Encode(rates); err != nil {
+		return
+	}
+}
+
+
+func (h *ExchangeRateHandler) GetArchivedExchangeRates(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
+	query := r.URL.Query()
+
+	baseCurrency := query.Get("base")
+	quoteCurrency := query.Get("quote")
+	fromDate := query.Get("from")
+	toDate := query.Get("to")
+
+	page := 1
+	limit := 50
+
+	if value := query.Get("page"); value != "" {
+		parsed, err := strconv.Atoi(value)
+		if err != nil {
+			http.Error(w, "invalid page", http.StatusBadRequest)
+			return
+		}
+		page = parsed
+	}
+
+	if value := query.Get("limit"); value != "" {
+		parsed, err := strconv.Atoi(value)
+		if err != nil {
+			http.Error(w, "invalid limit", http.StatusBadRequest)
+			return
+		}
+		limit = parsed
+	}
+
+	rates, totalRecords, err := h.reader.GetArchivedRates(
+		r.Context(),
+		baseCurrency,
+		quoteCurrency,
+		fromDate,
+		toDate,
+		page,
+		limit,
+	)
+
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	totalPages := 0
+	if totalRecords > 0 {
+		totalPages = (totalRecords + limit - 1) / limit
+	}
+
+	response := map[string]any{
+		"data":          rates,
+		"page":          page,
+		"limit":         limit,
+		"total_records": totalRecords,
+		"total_pages":   totalPages,
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+
+	if err := json.NewEncoder(w).Encode(response); err != nil {
+		http.Error(w, "failed to encode response", http.StatusInternalServerError)
 		return
 	}
 }
